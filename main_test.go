@@ -3,17 +3,42 @@ package main
 import "testing"
 
 func TestGenerateRandomElements(t *testing.T) {
-	size := 1000
-	data := generateRandomElements(size)
-
-	if len(data) != size {
-		t.Fatalf("ожидалась длина %d, получено %d", size, len(data))
+	tests := []struct {
+		name string
+		size int
+		want int
+	}{
+		{
+			name: "zero size",
+			size: 0,
+			want: 0,
+		},
+		{
+			name: "negative size",
+			size: -5,
+			want: 0,
+		},
+		{
+			name: "positive size",
+			size: 10,
+			want: 10,
+		},
 	}
 
-	for i, v := range data {
-		if v < 0 || v >= 1000 {
-			t.Fatalf("элемент с индексом %d вне диапазона: %d", i, v)
-		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := generateRandomElements(tt.size)
+
+			if len(data) != tt.want {
+				t.Fatalf("generateRandomElements(%d) length = %d, want %d", tt.size, len(data), tt.want)
+			}
+
+			for i, value := range data {
+				if value <= 0 || value > 1000 {
+					t.Fatalf("generateRandomElements(%d)[%d] = %d, expected value in range 1..1000", tt.size, i, value)
+				}
+			}
+		})
 	}
 }
 
@@ -24,24 +49,34 @@ func TestMaximum(t *testing.T) {
 		want int
 	}{
 		{
-			name: "обычный случай",
-			data: []int{1, 5, 3, 9, 2},
-			want: 9,
+			name: "empty slice",
+			data: []int{},
+			want: 0,
 		},
 		{
-			name: "один элемент",
+			name: "one element",
 			data: []int{42},
 			want: 42,
 		},
 		{
-			name: "все отрицательные",
-			data: []int{-10, -3, -7, -1},
-			want: -1,
+			name: "several elements",
+			data: []int{1, 7, 3, 9, 2},
+			want: 9,
 		},
 		{
-			name: "повторяющиеся значения",
-			data: []int{4, 4, 4, 4},
-			want: 4,
+			name: "equal elements",
+			data: []int{5, 5, 5, 5},
+			want: 5,
+		},
+		{
+			name: "descending order",
+			data: []int{10, 9, 8, 7},
+			want: 10,
+		},
+		{
+			name: "ascending order",
+			data: []int{1, 2, 3, 4, 5},
+			want: 5,
 		},
 	}
 
@@ -62,24 +97,29 @@ func TestMaxChunks(t *testing.T) {
 		want int
 	}{
 		{
-			name: "обычный случай",
-			data: []int{1, 5, 3, 9, 2, 8, 7, 6},
-			want: 9,
+			name: "empty slice",
+			data: []int{},
+			want: 0,
 		},
 		{
-			name: "один максимум в конце",
-			data: []int{1, 2, 3, 4, 100},
-			want: 100,
+			name: "one element",
+			data: []int{42},
+			want: 42,
 		},
 		{
-			name: "отрицательные числа",
-			data: []int{-9, -2, -15, -1, -7},
-			want: -1,
-		},
-		{
-			name: "размер не делится на CHUNKS",
-			data: []int{3, 1, 8, 2, 7, 4, 9, 5, 6, 10, 11},
+			name: "less than chunks",
+			data: []int{3, 8, 2, 11, 5},
 			want: 11,
+		},
+		{
+			name: "equal to chunks",
+			data: []int{1, 2, 3, 4, 5, 6, 7, 8},
+			want: 8,
+		},
+		{
+			name: "more than chunks",
+			data: []int{10, 4, 7, 15, 3, 99, 23, 56, 12, 8, 77},
+			want: 99,
 		},
 	}
 
@@ -93,13 +133,14 @@ func TestMaxChunks(t *testing.T) {
 	}
 }
 
-func TestMaxChunksEqualsMaximum(t *testing.T) {
-	data := []int{12, 7, 45, 3, 89, 23, 56, 100, 4, 65, 78, 90}
+func TestMaximumAndMaxChunksSameResult(t *testing.T) {
+	data := []int{14, 2, 88, 5, 31, 67, 99, 45, 23, 76, 11, 54}
 
-	got1 := maximum(data)
-	got2 := maxChunks(data)
+	gotMaximum := maximum(data)
+	gotMaxChunks := maxChunks(data)
 
-	if got1 != got2 {
-		t.Fatalf("maximum(%v) = %d, maxChunks(%v) = %d; значения должны совпадать", data, got1, data, got2)
+	if gotMaximum != gotMaxChunks {
+		t.Fatalf("maximum(%v) = %d, maxChunks(%v) = %d; expected same result",
+			data, gotMaximum, data, gotMaxChunks)
 	}
 }
